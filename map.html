@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>แผนที่ร้านทั้งหมด · ร้านเด็ด</title>
+    <meta name="description" content="ดูร้านอาหารทั้งหมดบนแผนที่ รวมถึงร้านที่ยังไม่มีใครรีวิว" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html">ร้านเด็ด</a>
+      <nav class="site-nav">
+        <a href="./index.html">ยอดนิยม</a>
+        <a href="./map.html" aria-current="page">แผนที่</a>
+        <a href="./insights.html">ย่านแนะนำ</a>
+        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="intro">
+        <h1>แผนที่ร้านทั้งหมด</h1>
+        <p>
+          หมุดสีส้มคือร้านที่ <strong>ยังไม่มีรีวิว</strong> — กดเข้าไปเป็นคนแรกได้เลย
+          พอมีรีวิวแรกร้านนั้นจะไปโผล่ในหน้ายอดนิยมทันที
+        </p>
+      </section>
+
+      <p id="status" class="status" hidden></p>
+
+      <div id="map" class="map map--full" role="application" aria-label="แผนที่ร้านอาหาร"></div>
+
+      <p class="map-legend">
+        <span class="legend-dot legend-dot--reviewed"></span> มีรีวิวแล้ว
+        <span class="legend-dot legend-dot--new"></span> ยังไม่มีรีวิว
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    </footer>
+
+    <script type="module" src="./src/pages/map.js"></script>
+  </body>
+</html>

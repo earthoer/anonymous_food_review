@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ย่าน/ร้านแนะนำ · ร้านเด็ด</title>
+    <meta name="description" content="สรุปย่านและร้านแนะนำจากรีวิวทั้งหมดบนเว็บ" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html">ร้านเด็ด</a>
+      <nav class="site-nav">
+        <a href="./index.html">ยอดนิยม</a>
+        <a href="./map.html">แผนที่</a>
+        <a href="./insights.html" aria-current="page">ย่านแนะนำ</a>
+        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="intro">
+        <h1>ย่าน/ร้านแนะนำ</h1>
+        <p>สรุปสดจากรีวิวทั้งหมดที่มีอยู่ตอนนี้ ไม่มีการจัดอันดับแบบเสียเงิน</p>
+      </section>
+
+      <p id="status" class="status" hidden></p>
+
+      <section class="insight-block">
+        <h2>ภาพรวม</h2>
+        <ul id="overview" class="stat-list"></ul>
+      </section>
+
+      <section class="insight-block">
+        <h2>ย่านที่รีวิวดีที่สุด</h2>
+        <p class="field-hint">นับเฉพาะย่านที่มีรีวิวรวมตั้งแต่ 1 รีวิวขึ้นไป</p>
+        <ol id="top-areas" class="rank-list"></ol>
+      </section>
+
+      <section class="insight-block">
+        <h2>ร้านดาวสูงสุด</h2>
+        <ol id="top-rated" class="rank-list"></ol>
+      </section>
+
+      <section class="insight-block">
+        <h2>ร้านที่ยังรอรีวิวแรก</h2>
+        <ul id="needs-review" class="rank-list rank-list--plain"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    </footer>
+
+    <script type="module" src="./src/pages/insights.js"></script>
+  </body>
+</html>

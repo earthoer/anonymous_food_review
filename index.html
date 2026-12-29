@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ร้านเด็ด · รีวิวร้านอาหารแบบไม่ระบุตัวตน</title>
+    <meta name="description" content="รีวิวร้านอาหารแบบไม่ระบุตัวตน ดูร้านยอดนิยมจากดาวและจำนวนรีวิวจริง" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html">ร้านเด็ด</a>
+      <nav class="site-nav">
+        <a href="./index.html" aria-current="page">ยอดนิยม</a>
+        <a href="./map.html">แผนที่</a>
+        <a href="./insights.html">ย่านแนะนำ</a>
+        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="intro">
+        <h1>ร้านยอดนิยม</h1>
+        <p>
+          จัดอันดับจาก <strong>ดาวเฉลี่ย × จำนวนรีวิว</strong> — รีวิวทุกชิ้นเขียนแบบไม่ระบุตัวตน
+          เว็บนี้ไม่เก็บคุกกี้ ไม่เก็บ IP และไม่มีการล็อกอิน
+        </p>
+        <p class="intro-hint">
+          ร้านที่ยังไม่มีรีวิวจะยังไม่ขึ้นในหน้านี้ — เปิด <a href="./map.html">หน้าแผนที่</a>
+          เพื่อหาร้านที่ยังไม่มีใครรีวิวแล้วเป็นคนแรก
+        </p>
+      </section>
+
+      <p id="status" class="status" hidden></p>
+
+      <ol id="restaurant-list" class="card-grid" aria-live="polite"></ol>
+    </main>
+
+    <footer class="site-footer">
+      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    </footer>
+
+    <script type="module" src="./src/pages/list.js"></script>
+  </body>
+</html>
