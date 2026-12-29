@@ -5,40 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>แผนที่ร้านทั้งหมด · ร้านเด็ด</title>
     <meta name="description" content="ดูร้านอาหารทั้งหมดบนแผนที่ รวมถึงร้านที่ยังไม่มีใครรีวิว" />
+    <meta name="theme-color" content="#1d1613" />
     <link rel="stylesheet" href="./src/styles/main.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./index.html">ร้านเด็ด</a>
-      <nav class="site-nav">
-        <a href="./index.html">ยอดนิยม</a>
-        <a href="./map.html" aria-current="page">แผนที่</a>
-        <a href="./insights.html">ย่านแนะนำ</a>
-        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
-      </nav>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="wordmark" href="./index.html">
+          <span class="wordmark-mark" aria-hidden="true">ร</span>
+          <span class="wordmark-text">ร้านเด็ด</span>
+        </a>
+        <nav class="mainnav" aria-label="เมนูหลัก">
+          <a class="navlink" href="./index.html">ยอดนิยม</a>
+          <a class="navlink" href="./map.html" aria-current="page">แผนที่</a>
+          <a class="navlink" href="./insights.html">ย่านแนะนำ</a>
+          <a class="btn btn--primary btn--sm" href="./add-restaurant.html">เพิ่มร้าน</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="container">
-      <section class="intro">
-        <h1>แผนที่ร้านทั้งหมด</h1>
-        <p>
-          หมุดสีส้มคือร้านที่ <strong>ยังไม่มีรีวิว</strong> — กดเข้าไปเป็นคนแรกได้เลย
-          พอมีรีวิวแรกร้านนั้นจะไปโผล่ในหน้ายอดนิยมทันที
+    <div id="mode-banner" class="mode-banner" hidden></div>
+
+    <main id="main" class="shell">
+      <div class="page-head">
+        <p class="eyebrow">ทุกร้านในระบบ</p>
+        <h1 class="page-title">แผนที่ร้าน</h1>
+        <p class="page-lead">
+          หมุดสีเขียวคือร้านที่มีรีวิวแล้ว หมุดสีขมิ้นคือร้านที่<strong>ยังไม่มีใครรีวิว</strong>
+          กดที่หมุดเพื่อเข้าไปเป็นคนแรกได้เลย
         </p>
-      </section>
+      </div>
 
       <p id="status" class="status" hidden></p>
 
-      <div id="map" class="map map--full" role="application" aria-label="แผนที่ร้านอาหาร"></div>
-
-      <p class="map-legend">
-        <span class="legend-dot legend-dot--reviewed"></span> มีรีวิวแล้ว
-        <span class="legend-dot legend-dot--new"></span> ยังไม่มีรีวิว
-      </p>
+      <div class="map-shell">
+        <div id="map" class="map map--full" role="application" aria-label="แผนที่ร้านอาหาร"></div>
+        <div class="map-legend">
+          <p class="map-legend-title">สัญลักษณ์</p>
+          <p class="legend-row"><span class="legend-dot legend-dot--reviewed"></span>มีรีวิวแล้ว</p>
+          <p class="legend-row"><span class="legend-dot legend-dot--new"></span>ยังไม่มีรีวิว</p>
+        </div>
+      </div>
     </main>
 
-    <footer class="site-footer">
-      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-brand">ร้านเด็ด</p>
+        <p class="footer-note">
+          แผนที่ &copy; ผู้ร่วมสร้าง OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน · ไม่มีคุกกี้ ไม่มีการติดตาม
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="./src/pages/map.js"></script>

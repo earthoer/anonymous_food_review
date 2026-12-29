@@ -10,6 +10,7 @@ export function h(tag, props = {}, children = []) {
     if (value === null || value === undefined || value === false) continue
     if (key === 'class') node.className = value
     else if (key === 'text') node.textContent = value
+    else if (key === 'style') node.setAttribute('style', value)
     else if (key.startsWith('on') && typeof value === 'function') {
       node.addEventListener(key.slice(2).toLowerCase(), value)
     } else node.setAttribute(key, value)
@@ -48,12 +49,37 @@ export function queryParam(name) {
   return new URLSearchParams(window.location.search).get(name)
 }
 
-/** กล่องเตือนเมื่อเจ้าของเว็บยังไม่ได้ใส่ค่า Supabase */
-export function configNotice() {
-  return h('div', { class: 'status status--warn' }, [
-    h('strong', { text: 'ยังไม่ได้เชื่อมต่อฐานข้อมูล ' }),
-    'เจ้าของเว็บต้องใส่ Project URL และ anon public key ของ Supabase ใน ',
-    h('code', { text: 'src/lib/supabaseConfig.js' }),
-    ' ก่อน (ดูขั้นตอนใน README)',
+/** ตัวเลขแบบมีคอมมา เช่น 1,204 */
+export function formatNumber(value) {
+  return Number(value ?? 0).toLocaleString('th-TH')
+}
+
+/**
+ * แถบแจ้งว่ากำลังอยู่ในโหมดทดลอง พร้อมปุ่มล้างข้อมูลทดลอง
+ * ไม่ทำอะไรเลยเมื่อต่อ Supabase จริงแล้ว
+ */
+export function renderModeBanner(client) {
+  const host = document.getElementById('mode-banner')
+  if (!host || !client?.isMock) return
+
+  const resetButton = h('button', {
+    type: 'button',
+    class: 'btn btn--ghost btn--sm',
+    text: 'ล้างข้อมูลทดลอง',
+  })
+  resetButton.addEventListener('click', () => {
+    client.reset()
+    window.location.reload()
+  })
+
+  host.hidden = false
+  render(host, [
+    h('div', { class: 'mode-banner-inner' }, [
+      h('p', { class: 'mode-banner-text' }, [
+        h('strong', { text: 'โหมดทดลอง' }),
+        'ข้อมูลร้านและรีวิวเป็นตัวอย่างสมมติ สิ่งที่คุณเพิ่มจะถูกเก็บไว้ในเบราว์เซอร์ของคุณเองเท่านั้น',
+      ]),
+      resetButton,
+    ]),
   ])
 }

@@ -5,67 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>เพิ่มร้านใหม่ · ร้านเด็ด</title>
     <meta name="description" content="เพิ่มร้านอาหารใหม่โดยคลิกเลือกตำแหน่งบนแผนที่" />
+    <meta name="theme-color" content="#1d1613" />
     <link rel="stylesheet" href="./src/styles/main.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./index.html">ร้านเด็ด</a>
-      <nav class="site-nav">
-        <a href="./index.html">ยอดนิยม</a>
-        <a href="./map.html">แผนที่</a>
-        <a href="./insights.html">ย่านแนะนำ</a>
-        <a class="nav-cta" href="./add-restaurant.html" aria-current="page">+ เพิ่มร้าน</a>
-      </nav>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="wordmark" href="./index.html">
+          <span class="wordmark-mark" aria-hidden="true">ร</span>
+          <span class="wordmark-text">ร้านเด็ด</span>
+        </a>
+        <nav class="mainnav" aria-label="เมนูหลัก">
+          <a class="navlink" href="./index.html">ยอดนิยม</a>
+          <a class="navlink" href="./map.html">แผนที่</a>
+          <a class="navlink" href="./insights.html">ย่านแนะนำ</a>
+          <a class="btn btn--primary btn--sm" href="./add-restaurant.html" aria-current="page">เพิ่มร้าน</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="container">
-      <section class="intro">
-        <h1>เพิ่มร้านใหม่</h1>
-        <p>คลิกบนแผนที่ตรงตำแหน่งร้าน แล้วกรอกชื่อร้าน — ไม่ต้องกรอกที่อยู่</p>
-      </section>
+    <div id="mode-banner" class="mode-banner" hidden></div>
+
+    <main id="main" class="shell">
+      <div class="page-head">
+        <p class="eyebrow">ใครก็เพิ่มได้</p>
+        <h1 class="page-title">เพิ่มร้านใหม่</h1>
+        <p class="page-lead">
+          คลิกบนแผนที่ตรงตำแหน่งร้าน แล้วกรอกชื่อ — <strong>ไม่ต้องกรอกที่อยู่</strong>
+          ร้านที่เพิ่มจะไปรออยู่บนแผนที่จนกว่าจะมีรีวิวแรก
+        </p>
+      </div>
 
       <p id="status" class="status" hidden></p>
 
-      <form id="restaurant-form" class="form" novalidate>
-        <div class="field">
-          <span class="field-label">ตำแหน่งร้าน <span aria-hidden="true">*</span></span>
-          <div id="map" class="map map--medium" role="application" aria-label="คลิกเพื่อเลือกตำแหน่งร้าน"></div>
-          <p class="field-hint" id="picked-location">ยังไม่ได้เลือกตำแหน่ง — คลิกบนแผนที่ได้เลย</p>
+      <form id="restaurant-form" class="add-layout" novalidate>
+        <section class="panel panel--tight add-map">
+          <div class="panel-head">
+            <h2 class="panel-title">1. ปักหมุดตำแหน่งร้าน <span class="req" aria-hidden="true">*</span></h2>
+          </div>
+          <div id="map" class="map map--pick" role="application" aria-label="คลิกเพื่อเลือกตำแหน่งร้าน"></div>
+          <p class="pick-readout" id="picked-location">ยังไม่ได้เลือกตำแหน่ง — คลิกบนแผนที่ได้เลย</p>
           <p class="field-error" id="error-location" hidden></p>
-        </div>
+        </section>
 
-        <div class="field">
-          <label for="name">ชื่อร้าน <span aria-hidden="true">*</span></label>
-          <input type="text" id="name" name="name" maxlength="80" placeholder="เช่น ก๋วยเตี๋ยวเรือป้าแดง" />
-          <p class="field-error" id="error-name" hidden></p>
-        </div>
+        <section class="panel add-fields">
+          <div class="panel-head">
+            <h2 class="panel-title">2. รายละเอียดร้าน</h2>
+          </div>
 
-        <div class="field">
-          <label for="area">ย่าน (ไม่บังคับ)</label>
-          <input type="text" id="area" name="area" maxlength="60" placeholder="เช่น อารีย์, ท่าพระจันทร์" />
-          <p class="field-hint">ใช้จัดกลุ่มในหน้า "ย่านแนะนำ"</p>
-          <p class="field-error" id="error-area" hidden></p>
-        </div>
+          <div class="form">
+            <div class="field">
+              <label class="field-label" for="name">ชื่อร้าน <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="name" name="name" maxlength="80" placeholder="เช่น ก๋วยเตี๋ยวเรือป้าหวาน" />
+              <p class="field-error" id="error-name" hidden></p>
+            </div>
 
-        <div class="field">
-          <label for="description">คำอธิบายร้าน (ไม่บังคับ)</label>
-          <textarea
-            id="description"
-            name="description"
-            rows="4"
-            maxlength="500"
-            placeholder="ขายอะไร เปิดกี่โมง จุดสังเกต..."
-          ></textarea>
-          <p class="field-error" id="error-description" hidden></p>
-        </div>
+            <div class="field">
+              <label class="field-label" for="area">ย่าน <span class="optional">(ไม่บังคับ)</span></label>
+              <input type="text" id="area" name="area" maxlength="60" placeholder="เช่น อารีย์, ตลาดพลู" />
+              <p class="field-hint">ใช้จัดกลุ่มในหน้า "ย่านแนะนำ"</p>
+              <p class="field-error" id="error-area" hidden></p>
+            </div>
 
-        <button type="submit" class="button button--primary" id="submit-restaurant">เพิ่มร้านนี้</button>
-        <p id="form-status" class="status" hidden></p>
+            <div class="field">
+              <label class="field-label" for="description">คำอธิบายร้าน <span class="optional">(ไม่บังคับ)</span></label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                maxlength="500"
+                placeholder="ขายอะไร เปิดกี่โมง จุดสังเกต..."
+              ></textarea>
+              <p class="field-error" id="error-description" hidden></p>
+            </div>
+
+            <div class="form-foot">
+              <button type="submit" class="btn btn--primary" id="submit-restaurant">เพิ่มร้านนี้</button>
+              <p id="form-status" class="status" hidden></p>
+            </div>
+          </div>
+        </section>
       </form>
     </main>
 
-    <footer class="site-footer">
-      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-brand">ร้านเด็ด</p>
+        <p class="footer-note">
+          แผนที่ &copy; ผู้ร่วมสร้าง OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน · ไม่มีคุกกี้ ไม่มีการติดตาม
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="./src/pages/addRestaurant.js"></script>

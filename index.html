@@ -5,39 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ร้านเด็ด · รีวิวร้านอาหารแบบไม่ระบุตัวตน</title>
     <meta name="description" content="รีวิวร้านอาหารแบบไม่ระบุตัวตน ดูร้านยอดนิยมจากดาวและจำนวนรีวิวจริง" />
+    <meta name="theme-color" content="#1d1613" />
     <link rel="stylesheet" href="./src/styles/main.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./index.html">ร้านเด็ด</a>
-      <nav class="site-nav">
-        <a href="./index.html" aria-current="page">ยอดนิยม</a>
-        <a href="./map.html">แผนที่</a>
-        <a href="./insights.html">ย่านแนะนำ</a>
-        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
-      </nav>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="wordmark" href="./index.html">
+          <span class="wordmark-mark" aria-hidden="true">ร</span>
+          <span class="wordmark-text">ร้านเด็ด</span>
+        </a>
+        <nav class="mainnav" aria-label="เมนูหลัก">
+          <a class="navlink" href="./index.html" aria-current="page">ยอดนิยม</a>
+          <a class="navlink" href="./map.html">แผนที่</a>
+          <a class="navlink" href="./insights.html">ย่านแนะนำ</a>
+          <a class="btn btn--primary btn--sm" href="./add-restaurant.html">เพิ่มร้าน</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="container">
-      <section class="intro">
-        <h1>ร้านยอดนิยม</h1>
-        <p>
-          จัดอันดับจาก <strong>ดาวเฉลี่ย × จำนวนรีวิว</strong> — รีวิวทุกชิ้นเขียนแบบไม่ระบุตัวตน
-          เว็บนี้ไม่เก็บคุกกี้ ไม่เก็บ IP และไม่มีการล็อกอิน
-        </p>
-        <p class="intro-hint">
-          ร้านที่ยังไม่มีรีวิวจะยังไม่ขึ้นในหน้านี้ — เปิด <a href="./map.html">หน้าแผนที่</a>
-          เพื่อหาร้านที่ยังไม่มีใครรีวิวแล้วเป็นคนแรก
-        </p>
+    <div id="mode-banner" class="mode-banner" hidden></div>
+
+    <main id="main">
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">ไม่ต้องล็อกอิน ไม่เก็บคุกกี้</p>
+            <h1 class="hero-title">ร้านอร่อย<br />ให้คนกินจริงจัดอันดับ</h1>
+            <p class="hero-lead">
+              ทุกอันดับในหน้านี้คำนวณจาก <strong>ดาวเฉลี่ย × จำนวนรีวิว</strong> ล้วนๆ
+              ไม่มีสปอนเซอร์ ไม่มีร้านซื้ออันดับ และไม่มีใครรู้ว่าใครเป็นคนรีวิว
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn--primary" href="./map.html">เปิดแผนที่ร้าน</a>
+              <a class="btn btn--ghost" href="./add-restaurant.html">เพิ่มร้านที่ยังไม่มีในลิสต์</a>
+            </div>
+          </div>
+
+          <dl class="hero-stats" id="hero-stats" aria-label="สรุปตัวเลขของเว็บ"></dl>
+        </div>
       </section>
 
-      <p id="status" class="status" hidden></p>
+      <div class="shell">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">อันดับตอนนี้</h2>
+            <p class="section-note">
+              นับเฉพาะร้านที่มีรีวิวแล้วอย่างน้อย 1 รีวิว —
+              ร้านใหม่รอรีวิวแรกอยู่ที่<a href="./map.html">หน้าแผนที่</a>
+            </p>
+          </div>
 
-      <ol id="restaurant-list" class="card-grid" aria-live="polite"></ol>
+          <p id="status" class="status" hidden></p>
+          <ol id="restaurant-list" class="cards" aria-live="polite"></ol>
+        </section>
+      </div>
     </main>
 
-    <footer class="site-footer">
-      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-brand">ร้านเด็ด</p>
+        <p class="footer-note">
+          แผนที่ &copy; ผู้ร่วมสร้าง OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน · ไม่มีคุกกี้ ไม่มีการติดตาม
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="./src/pages/list.js"></script>

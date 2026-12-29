@@ -11,6 +11,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@fontsource/bai-jamjuree": "^6.0.1",
+    "@fontsource/sarabun": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
     "leaflet": "^1.9.4"
   },

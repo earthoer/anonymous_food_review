@@ -5,83 +5,120 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>รายละเอียดร้าน · ร้านเด็ด</title>
     <meta name="description" content="อ่านรีวิวร้านอาหารและเขียนรีวิวของคุณเองแบบไม่ระบุตัวตน" />
+    <meta name="theme-color" content="#1d1613" />
     <link rel="stylesheet" href="./src/styles/main.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./index.html">ร้านเด็ด</a>
-      <nav class="site-nav">
-        <a href="./index.html">ยอดนิยม</a>
-        <a href="./map.html">แผนที่</a>
-        <a href="./insights.html">ย่านแนะนำ</a>
-        <a class="nav-cta" href="./add-restaurant.html">+ เพิ่มร้าน</a>
-      </nav>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="wordmark" href="./index.html">
+          <span class="wordmark-mark" aria-hidden="true">ร</span>
+          <span class="wordmark-text">ร้านเด็ด</span>
+        </a>
+        <nav class="mainnav" aria-label="เมนูหลัก">
+          <a class="navlink" href="./index.html">ยอดนิยม</a>
+          <a class="navlink" href="./map.html">แผนที่</a>
+          <a class="navlink" href="./insights.html">ย่านแนะนำ</a>
+          <a class="btn btn--primary btn--sm" href="./add-restaurant.html">เพิ่มร้าน</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="container">
+    <div id="mode-banner" class="mode-banner" hidden></div>
+
+    <main id="main" class="shell">
       <p id="status" class="status" hidden></p>
 
-      <article id="restaurant-detail" class="detail"></article>
+      <div class="detail-layout">
+        <div class="detail-main">
+          <article id="restaurant-detail" class="detail-head"></article>
 
-      <div id="detail-map" class="map map--small" role="application" aria-label="ตำแหน่งร้านบนแผนที่" hidden></div>
-
-      <section class="review-form-section">
-        <h2>เขียนรีวิวของคุณ</h2>
-        <p class="form-note">
-          ไม่ต้องสมัครสมาชิก ไม่ต้องกรอกชื่อ — เว็บนี้ไม่เก็บคุกกี้หรือข้อมูลที่ระบุตัวคุณได้
-        </p>
-
-        <form id="review-form" class="form" novalidate>
-          <fieldset class="field rating-field">
-            <legend>ให้ดาว <span aria-hidden="true">*</span></legend>
-            <div class="star-input">
-              <input type="radio" id="rating-5" name="rating" value="5" />
-              <label for="rating-5" title="5 ดาว">★</label>
-              <input type="radio" id="rating-4" name="rating" value="4" />
-              <label for="rating-4" title="4 ดาว">★</label>
-              <input type="radio" id="rating-3" name="rating" value="3" />
-              <label for="rating-3" title="3 ดาว">★</label>
-              <input type="radio" id="rating-2" name="rating" value="2" />
-              <label for="rating-2" title="2 ดาว">★</label>
-              <input type="radio" id="rating-1" name="rating" value="1" />
-              <label for="rating-1" title="1 ดาว">★</label>
+          <section class="panel" aria-labelledby="review-form-title">
+            <div class="panel-head">
+              <h2 class="panel-title" id="review-form-title">เขียนรีวิวของคุณ</h2>
+              <p class="panel-note">ไม่ต้องสมัครสมาชิก ไม่ต้องกรอกชื่อ</p>
             </div>
-            <p class="field-error" id="error-rating" hidden></p>
-          </fieldset>
 
-          <div class="field">
-            <label for="comment">รีวิว <span aria-hidden="true">*</span></label>
-            <textarea
-              id="comment"
-              name="comment"
-              rows="5"
-              maxlength="1000"
-              placeholder="อาหารเป็นยังไง ราคา บรรยากาศ เมนูที่ต้องสั่ง..."
-            ></textarea>
-            <p class="field-hint"><span id="comment-count">0</span>/1000 ตัวอักษร</p>
-            <p class="field-error" id="error-comment" hidden></p>
+            <form id="review-form" class="form" novalidate>
+              <fieldset class="field rating-field">
+                <legend class="field-label">ให้ดาว <span class="req" aria-hidden="true">*</span></legend>
+                <div class="star-input">
+                  <input type="radio" id="rating-5" name="rating" value="5" />
+                  <label for="rating-5"><span class="sr-only">5 ดาว</span><span aria-hidden="true">★</span></label>
+                  <input type="radio" id="rating-4" name="rating" value="4" />
+                  <label for="rating-4"><span class="sr-only">4 ดาว</span><span aria-hidden="true">★</span></label>
+                  <input type="radio" id="rating-3" name="rating" value="3" />
+                  <label for="rating-3"><span class="sr-only">3 ดาว</span><span aria-hidden="true">★</span></label>
+                  <input type="radio" id="rating-2" name="rating" value="2" />
+                  <label for="rating-2"><span class="sr-only">2 ดาว</span><span aria-hidden="true">★</span></label>
+                  <input type="radio" id="rating-1" name="rating" value="1" />
+                  <label for="rating-1"><span class="sr-only">1 ดาว</span><span aria-hidden="true">★</span></label>
+                </div>
+                <p class="field-error" id="error-rating" hidden></p>
+              </fieldset>
+
+              <div class="field">
+                <label class="field-label" for="comment">รีวิว <span class="req" aria-hidden="true">*</span></label>
+                <textarea
+                  id="comment"
+                  name="comment"
+                  rows="5"
+                  maxlength="1000"
+                  placeholder="อาหารเป็นยังไง ราคา บรรยากาศ เมนูที่ต้องสั่ง..."
+                ></textarea>
+                <p class="field-hint"><span id="comment-count">0</span>/1000 ตัวอักษร</p>
+                <p class="field-error" id="error-comment" hidden></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="photo">แนบรูป <span class="optional">(ไม่บังคับ)</span></label>
+                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" />
+                <p class="field-hint">JPEG, PNG หรือ WebP ไม่เกิน 5 MB</p>
+                <p class="field-error" id="error-photo" hidden></p>
+              </div>
+
+              <div class="form-foot">
+                <button type="submit" class="btn btn--primary" id="submit-review">ส่งรีวิวแบบไม่ระบุตัวตน</button>
+                <p id="form-status" class="status" hidden></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">รีวิวทั้งหมด</h2>
+              <p class="section-note"><span id="review-count">0</span> รีวิว เรียงจากใหม่ไปเก่า</p>
+            </div>
+            <ul id="review-list" class="review-list" aria-live="polite"></ul>
+          </section>
+        </div>
+
+        <aside class="detail-aside">
+          <div class="panel panel--tight" id="map-panel" hidden>
+            <h2 class="panel-title">ตำแหน่งร้าน</h2>
+            <div id="detail-map" class="map map--aside" role="application" aria-label="ตำแหน่งร้านบนแผนที่"></div>
           </div>
 
-          <div class="field">
-            <label for="photo">แนบรูป (ไม่บังคับ)</label>
-            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" />
-            <p class="field-hint">JPEG, PNG หรือ WebP ไม่เกิน 5 MB</p>
-            <p class="field-error" id="error-photo" hidden></p>
+          <div class="panel panel--tight note-card">
+            <h2 class="panel-title">เจอรีวิวที่ไม่โอเค?</h2>
+            <p class="note-text">
+              กด "รายงานรีวิวนี้" ใต้รีวิวนั้นได้เลย ระบบจะนับจำนวนรายงานไว้ให้เจ้าของเว็บตรวจเอง
+              ไม่มีการลบอัตโนมัติ และไม่มีการเก็บว่าใครเป็นคนกด
+            </p>
           </div>
-
-          <button type="submit" class="button button--primary" id="submit-review">ส่งรีวิวแบบไม่ระบุตัวตน</button>
-          <p id="form-status" class="status" hidden></p>
-        </form>
-      </section>
-
-      <section class="reviews-section">
-        <h2>รีวิวทั้งหมด (<span id="review-count">0</span>)</h2>
-        <ul id="review-list" class="review-list" aria-live="polite"></ul>
-      </section>
+        </aside>
+      </div>
     </main>
 
-    <footer class="site-footer">
-      <p>แผนที่โดย OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน</p>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-brand">ร้านเด็ด</p>
+        <p class="footer-note">
+          แผนที่ &copy; ผู้ร่วมสร้าง OpenStreetMap · รีวิวโดยผู้ใช้แบบไม่ระบุตัวตน · ไม่มีคุกกี้ ไม่มีการติดตาม
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="./src/pages/restaurant.js"></script>

@@ -1,7 +1,7 @@
-import { insertRestaurant } from '../lib/data.js'
-import { configNotice, setStatus } from '../lib/dom.js'
+import '../lib/theme.js'
+import { renderModeBanner, setStatus } from '../lib/dom.js'
 import { createMap, L } from '../lib/mapView.js'
-import { getClient, isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { getClient } from '../lib/supabaseClient.js'
 import { validateRestaurant } from '../lib/validation.js'
 
 const statusEl = document.getElementById('status')
@@ -10,6 +10,8 @@ const form = document.getElementById('restaurant-form')
 const formStatusEl = document.getElementById('form-status')
 const submitButton = document.getElementById('submit-restaurant')
 const pickedEl = document.getElementById('picked-location')
+
+const client = getClient()
 
 /** พิกัดที่ผู้ใช้คลิกเลือกบนแผนที่ — ไม่มีช่องกรอกที่อยู่ */
 let picked = null
@@ -32,7 +34,8 @@ function pickLocation(map, latlng) {
     marker = L.marker(latlng, { draggable: true }).addTo(map)
     marker.on('dragend', () => pickLocation(map, marker.getLatLng()))
   }
-  pickedEl.textContent = `เลือกตำแหน่งแล้ว: ${picked.lat.toFixed(5)}, ${picked.lng.toFixed(5)} (ลากหมุดเพื่อปรับได้)`
+  pickedEl.classList.add('pick-readout--set')
+  pickedEl.textContent = `ปักหมุดแล้ว: ${picked.lat.toFixed(5)}, ${picked.lng.toFixed(5)} — ลากหมุดเพื่อปรับตำแหน่งได้`
 }
 
 async function handleSubmit(event) {
@@ -55,7 +58,7 @@ async function handleSubmit(event) {
   submitButton.disabled = true
   setStatus(formStatusEl, 'กำลังเพิ่มร้าน...')
   try {
-    const restaurant = await insertRestaurant(getClient(), result.value)
+    const restaurant = await client.addRestaurant(result.value)
     setStatus(formStatusEl, 'เพิ่มร้านแล้ว กำลังพาไปหน้ารีวิว...', 'success')
     window.location.href = `./restaurant.html?id=${encodeURIComponent(restaurant.id)}`
   } catch (error) {
@@ -65,11 +68,8 @@ async function handleSubmit(event) {
 }
 
 function main() {
-  if (!isSupabaseConfigured()) {
-    statusEl.replaceWith(configNotice())
-    form.hidden = true
-    return
-  }
+  renderModeBanner(client)
+  setStatus(statusEl, '')
 
   const map = createMap(mapEl)
   map.on('click', (event) => pickLocation(map, event.latlng))
