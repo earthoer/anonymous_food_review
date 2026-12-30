@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   MIN_REVIEWS_FOR_LIST,
   averageRating,
+  distanceKm,
+  formatDistance,
   formatRating,
+  isCoords,
   popularityScore,
   rankRestaurants,
   starBar,
@@ -110,6 +113,125 @@ describe('rankRestaurants', () => {
   it('returns an empty array for non-array input', () => {
     expect(rankRestaurants(null)).toEqual([])
     expect(rankRestaurants(undefined)).toEqual([])
+  })
+})
+
+describe('isCoords', () => {
+  it('accepts an object with finite, in-range lat/lng', () => {
+    expect(isCoords({ lat: 13.75, lng: 100.5 })).toBe(true)
+  })
+
+  it('rejects missing, non-numeric, or out-of-range coordinates', () => {
+    expect(isCoords(null)).toBe(false)
+    expect(isCoords(undefined)).toBe(false)
+    expect(isCoords({ lat: 'x', lng: 100.5 })).toBe(false)
+    expect(isCoords({ lat: 91, lng: 100.5 })).toBe(false)
+    expect(isCoords({ lat: 13.75, lng: 181 })).toBe(false)
+  })
+})
+
+describe('distanceKm', () => {
+  it('returns 0 for identical coordinates', () => {
+    const point = { lat: 13.75, lng: 100.5 }
+    expect(distanceKm(point, point)).toBeCloseTo(0, 5)
+  })
+
+  it('computes a plausible great-circle distance between two known points', () => {
+    // Bangkok (13.7563, 100.5018) to Chiang Mai (18.7883, 98.9853) is roughly 580-590 km.
+    const bangkok = { lat: 13.7563, lng: 100.5018 }
+    const chiangMai = { lat: 18.7883, lng: 98.9853 }
+    const km = distanceKm(bangkok, chiangMai)
+    expect(km).toBeGreaterThan(560)
+    expect(km).toBeLessThan(600)
+  })
+
+  it('is symmetric regardless of argument order', () => {
+    const a = { lat: 13.72, lng: 100.47 }
+    const b = { lat: 13.78, lng: 100.54 }
+    expect(distanceKm(a, b)).toBeCloseTo(distanceKm(b, a), 10)
+  })
+
+  it('returns null when either point has invalid coordinates', () => {
+    const valid = { lat: 13.75, lng: 100.5 }
+    expect(distanceKm(valid, { lat: null, lng: 100.5 })).toBeNull()
+    expect(distanceKm(null, valid)).toBeNull()
+  })
+})
+
+describe('formatDistance', () => {
+  it('formats sub-kilometre distances in metres', () => {
+    expect(formatDistance(0.45)).toBe('450 ม.')
+  })
+
+  it('formats distances under 10km with one decimal place', () => {
+    expect(formatDistance(1.2)).toBe('1.2 กม.')
+  })
+
+  it('formats distances of 10km or more as a rounded whole number', () => {
+    expect(formatDistance(12.6)).toBe('13 กม.')
+  })
+
+  it('returns an empty string for invalid or negative distances', () => {
+    expect(formatDistance(NaN)).toBe('')
+    expect(formatDistance(-1)).toBe('')
+  })
+})
+
+describe('rankRestaurants with a user origin (near-me sorting)', () => {
+  const origin = { lat: 13.75, lng: 100.5 }
+
+  it('sorts reviewed restaurants by ascending distance from the origin', () => {
+    const restaurants = [
+      { name: 'ไกล', lat: 14.5, lng: 101.5, reviews: [{ rating: 5 }] },
+      { name: 'ใกล้', lat: 13.751, lng: 100.501, reviews: [{ rating: 3 }] },
+      { name: 'กลาง', lat: 14.0, lng: 100.8, reviews: [{ rating: 4 }] },
+    ]
+    const ranked = rankRestaurants(restaurants, { origin })
+    expect(ranked.map((r) => r.name)).toEqual(['ใกล้', 'กลาง', 'ไกล'])
+  })
+
+  it('attaches a distanceKm field to each ranked restaurant', () => {
+    const restaurants = [{ name: 'ใกล้', lat: 13.751, lng: 100.501, reviews: [{ rating: 5 }] }]
+    const [ranked] = rankRestaurants(restaurants, { origin })
+    expect(ranked.distanceKm).toBeGreaterThanOrEqual(0)
+    expect(ranked.distanceKm).toBeLessThan(1)
+  })
+
+  it('still excludes restaurants with zero reviews when an origin is given', () => {
+    const restaurants = [
+      { name: 'ไม่มีรีวิว', lat: 13.751, lng: 100.501, reviews: [] },
+      { name: 'มีรีวิว', lat: 14.5, lng: 101.5, reviews: [{ rating: 5 }] },
+    ]
+    const ranked = rankRestaurants(restaurants, { origin })
+    expect(ranked.map((r) => r.name)).toEqual(['มีรีวิว'])
+  })
+
+  it('places restaurants without usable coordinates after all restaurants with a distance', () => {
+    const restaurants = [
+      { name: 'ไม่มีพิกัด', reviews: [{ rating: 5 }] }, // no lat/lng at all
+      { name: 'มีพิกัด', lat: 14.5, lng: 101.5, reviews: [{ rating: 1 }] },
+    ]
+    const ranked = rankRestaurants(restaurants, { origin })
+    expect(ranked.map((r) => r.name)).toEqual(['มีพิกัด', 'ไม่มีพิกัด'])
+  })
+
+  it('falls back to popularity-based sorting when no origin is provided (default behaviour)', () => {
+    const restaurants = [
+      { name: 'ไกลแต่นิยม', lat: 14.5, lng: 101.5, reviews: [{ rating: 5 }, { rating: 5 }] },
+      { name: 'ใกล้แต่ไม่ดัง', lat: 13.751, lng: 100.501, reviews: [{ rating: 2 }] },
+    ]
+    const ranked = rankRestaurants(restaurants)
+    expect(ranked.map((r) => r.name)).toEqual(['ไกลแต่นิยม', 'ใกล้แต่ไม่ดัง'])
+    expect(ranked[0].distanceKm).toBeUndefined()
+  })
+
+  it('falls back to popularity-based sorting when the origin coordinates are invalid', () => {
+    const restaurants = [
+      { name: 'ไกลแต่นิยม', lat: 14.5, lng: 101.5, reviews: [{ rating: 5 }, { rating: 5 }] },
+      { name: 'ใกล้แต่ไม่ดัง', lat: 13.751, lng: 100.501, reviews: [{ rating: 2 }] },
+    ]
+    const ranked = rankRestaurants(restaurants, { origin: { lat: 'not-a-number', lng: 100.5 } })
+    expect(ranked.map((r) => r.name)).toEqual(['ไกลแต่นิยม', 'ใกล้แต่ไม่ดัง'])
   })
 })
 

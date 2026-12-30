@@ -7,7 +7,61 @@ import { createSeedState } from './mockData.js'
 // ข้อมูลที่เพิ่มระหว่างทดลองเก็บใน localStorage ของเครื่องผู้ใช้เอง
 // ไม่ได้ส่งไปไหน และกดล้างได้จากแถบแจ้งเตือนด้านบนของทุกหน้า
 
-export const MOCK_STORAGE_KEY = 'ran-ded:mock-db:v1'
+// ขึ้นเวอร์ชันคีย์เมื่อโครงสร้าง state เปลี่ยน ของเก่าจะถูกมองข้ามไปเลย
+export const MOCK_STORAGE_KEY = 'ran-ded:mock-db:v2'
+
+function isFiniteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== ''
+}
+
+/** ร้านที่ใช้งานได้ต้องมี id/ชื่อ/พิกัดครบ ไม่งั้นหมุดจะไม่ขึ้นบนแผนที่ */
+function isValidRestaurant(restaurant) {
+  return (
+    !!restaurant &&
+    isNonEmptyString(restaurant.id) &&
+    isNonEmptyString(restaurant.name) &&
+    isFiniteNumber(restaurant.lat) &&
+    restaurant.lat >= -90 &&
+    restaurant.lat <= 90 &&
+    isFiniteNumber(restaurant.lng) &&
+    restaurant.lng >= -180 &&
+    restaurant.lng <= 180
+  )
+}
+
+function isValidReview(review) {
+  return (
+    !!review &&
+    isNonEmptyString(review.id) &&
+    isNonEmptyString(review.restaurant_id) &&
+    isFiniteNumber(review.rating)
+  )
+}
+
+/**
+ * state ที่เก็บไว้ใช้ต่อได้จริงหรือไม่
+ *
+ * ตรวจเข้มกว่าการเช็คแค่ `Array.isArray` เพราะ state ที่ค้างจากโค้ดเวอร์ชันก่อน
+ * อาจเป็น array ที่ข้างในไม่ครบ field (เช่นไม่มี lat/lng) ซึ่งจะผ่านการตรวจแบบหลวม
+ * แล้วทำให้เว็บโหลดข้อมูลพังๆ มาใช้แทนที่จะกลับไปใช้ข้อมูลตัวอย่าง
+ *
+ * ลิสต์ร้านว่างเปล่าก็ถือว่าใช้ไม่ได้ เพราะเว็บนี้ไม่มีทางลบร้านออกได้เลย
+ * ถ้าเจอแปลว่า state นั้นเพี้ยน ให้กลับไปเริ่มจาก seed ใหม่
+ */
+export function isUsableState(state) {
+  return (
+    !!state &&
+    Array.isArray(state.restaurants) &&
+    Array.isArray(state.reviews) &&
+    state.restaurants.length > 0 &&
+    state.restaurants.every(isValidRestaurant) &&
+    state.reviews.every(isValidReview)
+  )
+}
 
 /** localStorage ที่ใช้ได้จริงเท่านั้น (ไม่มีใน Node / โดนปิดใน private mode) */
 function browserStorage() {
@@ -58,15 +112,29 @@ export function createMockClient({ storage, seed } = {}) {
   const seedState = seed ?? createSeedState()
 
   function readState() {
+    let raw = null
     try {
-      const raw = store.getItem(MOCK_STORAGE_KEY)
-      if (!raw) return null
-      const parsed = JSON.parse(raw)
-      if (!Array.isArray(parsed?.restaurants) || !Array.isArray(parsed?.reviews)) return null
-      return parsed
+      raw = store.getItem(MOCK_STORAGE_KEY)
     } catch {
       return null
     }
+    if (!raw) return null
+
+    let parsed = null
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      parsed = null
+    }
+    if (isUsableState(parsed)) return parsed
+
+    // ของเก่าใช้ไม่ได้ ทิ้งทันทีเพื่อไม่ให้อ่านซ้ำทุกครั้งที่เปิดหน้า
+    try {
+      store.removeItem(MOCK_STORAGE_KEY)
+    } catch {
+      /* ignore */
+    }
+    return null
   }
 
   let state = readState() ?? clone(seedState)

@@ -21,6 +21,17 @@ export function createMap(element, { center = DEFAULT_MAP_CENTER, zoom = DEFAULT
     maxZoom: 19,
     attribution: '&copy; ผู้ร่วมสร้าง <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map)
+
+  // Leaflet จำขนาดคอนเทนเนอร์ไว้ตอนสร้าง ถ้าขนาดเปลี่ยนทีหลัง (ฟอนต์โหลดเสร็จ,
+  // แถบโหมดทดลองโผล่, scrollbar ปรากฏ, สลับ layout ตาม breakpoint)
+  // มันจะวาดไทล์/หมุดด้วยขนาดเก่า ทำให้หมุดหลุดออกนอกกรอบที่มองเห็น
+  const refreshSize = () => map.invalidateSize({ animate: false })
+  requestAnimationFrame(refreshSize)
+  if (document.fonts?.ready) document.fonts.ready.then(refreshSize).catch(() => {})
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(refreshSize).observe(element)
+  }
+
   return map
 }
 

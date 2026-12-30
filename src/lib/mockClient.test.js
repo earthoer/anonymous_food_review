@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MOCK_STORAGE_KEY, createMockClient } from './mockClient.js'
+import { MOCK_STORAGE_KEY, createMockClient, isUsableState } from './mockClient.js'
 
 /** Small, deterministic seed so assertions don't depend on the sample dataset in mockData.js */
 function testSeed() {
@@ -138,5 +138,109 @@ describe('createMockClient', () => {
     expect(reviews).toHaveLength(1)
     expect(reviews[0].id).toBe('v1')
     expect(storage.getItem(MOCK_STORAGE_KEY)).toBeNull()
+  })
+
+  describe('falling back to seed data when stored state is stale/incomplete', () => {
+    it('falls back to the seed when a legacy restaurant is missing lat/lng (map pins would not render)', async () => {
+      const storage = fakeStorage()
+      storage.setItem(
+        MOCK_STORAGE_KEY,
+        JSON.stringify({
+          restaurants: [{ id: 'old-r1', name: 'ร้านเก่า' /* no lat/lng */ }],
+          reviews: [],
+        }),
+      )
+
+      const client = createMockClient({ storage, seed: testSeed() })
+      const restaurants = await client.getRestaurants()
+
+      expect(restaurants).toHaveLength(1)
+      expect(restaurants[0].id).toBe('r1')
+    })
+
+    it('falls back to the seed when stored reviews are missing required fields', async () => {
+      const storage = fakeStorage()
+      storage.setItem(
+        MOCK_STORAGE_KEY,
+        JSON.stringify({
+          restaurants: [{ id: 'old-r1', name: 'ร้านเก่า', lat: 13.7, lng: 100.5 }],
+          reviews: [{ id: 'old-v1' /* missing restaurant_id and rating */ }],
+        }),
+      )
+
+      const client = createMockClient({ storage, seed: testSeed() })
+      const reviews = await client.getReviews('r1')
+
+      expect(reviews).toHaveLength(1)
+      expect(reviews[0].id).toBe('v1')
+    })
+
+    it('falls back to the seed when the stored restaurant list is empty', async () => {
+      const storage = fakeStorage()
+      storage.setItem(MOCK_STORAGE_KEY, JSON.stringify({ restaurants: [], reviews: [] }))
+
+      const client = createMockClient({ storage, seed: testSeed() })
+      const restaurants = await client.getRestaurants()
+
+      expect(restaurants).toHaveLength(1)
+      expect(restaurants[0].id).toBe('r1')
+    })
+
+    it('falls back to the seed when stored JSON is corrupt', async () => {
+      const storage = fakeStorage()
+      storage.setItem(MOCK_STORAGE_KEY, '{not valid json')
+
+      const client = createMockClient({ storage, seed: testSeed() })
+      const restaurants = await client.getRestaurants()
+
+      expect(restaurants).toHaveLength(1)
+      expect(restaurants[0].id).toBe('r1')
+    })
+
+    it('discards the unusable stored state so it is not re-read on the next load', async () => {
+      const storage = fakeStorage()
+      storage.setItem(MOCK_STORAGE_KEY, JSON.stringify({ restaurants: [{ id: 'bad' }], reviews: [] }))
+
+      createMockClient({ storage, seed: testSeed() })
+
+      expect(storage.getItem(MOCK_STORAGE_KEY)).toBeNull()
+    })
+
+    it('still loads normally when there is no stored state at all (fresh browser)', async () => {
+      const storage = fakeStorage()
+      const client = createMockClient({ storage, seed: testSeed() })
+
+      const restaurants = await client.getRestaurants()
+      expect(restaurants).toHaveLength(1)
+      expect(restaurants[0].id).toBe('r1')
+    })
+  })
+})
+
+describe('isUsableState', () => {
+  it('accepts a state with well-formed restaurants and reviews', () => {
+    expect(isUsableState(testSeed())).toBe(true)
+  })
+
+  it('rejects state with an empty restaurants list', () => {
+    expect(isUsableState({ restaurants: [], reviews: [] })).toBe(false)
+  })
+
+  it('rejects state where a restaurant is missing lat/lng', () => {
+    expect(
+      isUsableState({ restaurants: [{ id: 'r1', name: 'ร้าน' }], reviews: [] }),
+    ).toBe(false)
+  })
+
+  it('rejects state where a review is missing rating or restaurant_id', () => {
+    const base = { restaurants: [{ id: 'r1', name: 'ร้าน', lat: 1, lng: 1 }] }
+    expect(isUsableState({ ...base, reviews: [{ id: 'v1', restaurant_id: 'r1' }] })).toBe(false)
+    expect(isUsableState({ ...base, reviews: [{ id: 'v1', rating: 5 }] })).toBe(false)
+  })
+
+  it('rejects null, undefined, and non-array shapes', () => {
+    expect(isUsableState(null)).toBe(false)
+    expect(isUsableState(undefined)).toBe(false)
+    expect(isUsableState({ restaurants: 'nope', reviews: [] })).toBe(false)
   })
 })
