@@ -1,7 +1,13 @@
 import '../lib/theme.js'
-import { formatNumber, h, render, renderModeBanner, setStatus } from '../lib/dom.js'
+import { formatNumber, h, render, renderModeBanner, restaurantHref, setStatus } from '../lib/dom.js'
 import { geoFallbackText, requestUserLocation } from '../lib/geolocation.js'
-import { formatDistance, formatRating, rankRestaurants, starBar, summarizeRestaurant } from '../lib/popularity.js'
+import {
+  formatDistance,
+  formatRating,
+  rankRestaurants,
+  starBar,
+  summarizeAll,
+} from '../lib/popularity.js'
 import { createSearchBox, matchesName } from '../lib/search.js'
 import { getClient } from '../lib/supabaseClient.js'
 
@@ -9,12 +15,16 @@ const statusEl = document.getElementById('status')
 const listEl = document.getElementById('restaurant-list')
 const heroStatsEl = document.getElementById('hero-stats')
 const searchMountEl = document.getElementById('search-mount')
+const locateMountEl = document.getElementById('locate-mount')
 const sortSwitchEl = document.getElementById('sort-switch')
 const geoNoteEl = document.getElementById('geo-note')
 
+const UNREVIEWED_HINT_LIMIT = 3
+
 /** สถานะของหน้านี้ อยู่ในหน่วยความจำอย่างเดียว ไม่ถูกเก็บลงเครื่อง */
 const state = {
-  restaurants: [],
+  /** ร้านทั้งหมดพร้อมสถิติ (รวมร้านที่ยังไม่มีรีวิว) — ใช้เป็นชุดข้อมูลของช่องค้นหา */
+  all: [],
   userCoords: null,
   sortMode: 'popular', // 'popular' | 'near'
   query: '',
@@ -57,7 +67,7 @@ function restaurantCard(restaurant, index, { showRank }) {
   ].filter(Boolean)
 
   return h('li', { class: index === 0 ? 'card card--featured' : 'card' }, [
-    h('a', { class: 'card-link', href: `./restaurant.html?id=${encodeURIComponent(restaurant.id)}` }, [
+    h('a', { class: 'card-link', href: restaurantHref(restaurant) }, [
       showRank ? h('span', { class: 'card-rank', 'aria-hidden': 'true', text: String(index + 1) }) : null,
       h('h3', { class: 'card-name', text: restaurant.name ?? 'ไม่มีชื่อร้าน' }),
       h('p', { class: 'card-rating' }, [
@@ -72,17 +82,39 @@ function restaurantCard(restaurant, index, { showRank }) {
   ])
 }
 
+/** ร้านที่ชื่อตรงคำค้นแต่ยังไม่มีรีวิว จึงไม่มีสิทธิ์เป็นการ์ดในลิสต์นี้ */
+function unreviewedMatches() {
+  if (state.query.trim() === '') return []
+  return state.all.filter(
+    (restaurant) => restaurant.reviewCount === 0 && matchesName(restaurant.name, state.query),
+  )
+}
+
 function emptyState() {
   if (state.query || state.selectedId) {
-    const button = h('button', { type: 'button', class: 'btn btn--ghost', text: 'ล้างคำค้น' })
-    button.addEventListener('click', resetSearch)
+    const waiting = unreviewedMatches()
+    const clearButton = h('button', { type: 'button', class: 'btn btn--ghost', text: 'ล้างคำค้น' })
+    clearButton.addEventListener('click', resetSearch)
+
     return h('li', { class: 'empty-state' }, [
-      h('p', { class: 'empty-title', text: 'ไม่พบร้านที่ชื่อตรงกับคำค้น' }),
-      h('p', {
-        class: 'empty-text',
-        text: 'ลองพิมพ์สั้นลง หรือร้านนั้นอาจยังไม่มีรีวิว ลองหาในหน้าแผนที่ดู',
-      }),
-      button,
+      h('p', { class: 'empty-title', text: 'ไม่พบร้านที่มีรีวิวและชื่อตรงกับคำค้น' }),
+      waiting.length
+        ? h('p', { class: 'empty-text', text: 'ร้านชื่อนี้มีอยู่ แต่ยังไม่มีใครรีวิว — กดเข้าไปรีวิวเป็นคนแรกได้เลย' })
+        : h('p', { class: 'empty-text', text: 'ลองพิมพ์สั้นลง หรือลองหาร้านในหน้าแผนที่ดู' }),
+      waiting.length
+        ? h(
+            'ul',
+            { class: 'empty-links' },
+            waiting
+              .slice(0, UNREVIEWED_HINT_LIMIT)
+              .map((restaurant) =>
+                h('li', {}, [
+                  h('a', { href: restaurantHref(restaurant), text: restaurant.name ?? 'ไม่มีชื่อร้าน' }),
+                ]),
+              ),
+          )
+        : null,
+      clearButton,
     ])
   }
 
@@ -93,15 +125,14 @@ function emptyState() {
   ])
 }
 
-/** รายการร้านที่หน้านี้แสดงได้ (มีรีวิวแล้ว) เรียงตามโหมดที่เลือกอยู่ */
+/** ลิสต์ที่หน้านี้แสดงได้ (เฉพาะร้านที่มีรีวิวแล้ว) เรียงตามโหมดที่เลือกอยู่ */
 function rankedForCurrentMode() {
   const origin = state.sortMode === 'near' ? state.userCoords : null
-  return rankRestaurants(state.restaurants, { origin })
+  return rankRestaurants(state.all, { origin })
 }
 
 function renderList() {
   const ranked = rankedForCurrentMode()
-  searchBox?.setRestaurants(ranked)
 
   let visible = ranked
   if (state.selectedId) {
@@ -159,16 +190,18 @@ function resetSearch() {
   renderList()
 }
 
-/** ขอตำแหน่งใหม่ทุกครั้งที่เข้าหน้า ไม่บล็อกการแสดงผลที่เรนเดอร์ไปแล้ว */
-async function applyUserLocation() {
+/**
+ * ขอพิกัดใหม่แล้วสลับเป็นโหมด "ใกล้ฉัน"
+ * ถ้าไม่ได้พิกัด จะคงโหมดเดิมไว้เฉยๆ ไม่มี error บล็อกหน้าจอ
+ */
+async function useUserLocation() {
   setGeoNote('กำลังขอตำแหน่งของคุณเพื่อหาร้านใกล้ตัว...')
   const { status, coords } = await requestUserLocation()
 
   if (status !== 'granted' || !coords) {
-    state.userCoords = null
     setGeoNote(geoFallbackText(status))
     renderSortSwitch()
-    return
+    return false
   }
 
   state.userCoords = coords
@@ -176,11 +209,33 @@ async function applyUserLocation() {
   setGeoNote('เรียงจากร้านที่ใกล้ตำแหน่งของคุณที่สุด', 'ok')
   renderSortSwitch()
   renderList()
+  return true
+}
+
+/** ปุ่มที่ผู้ใช้กดเอง — เป็นทางที่เบราว์เซอร์ยอมถามสิทธิ์ให้แน่นอนกว่าการยิงตอนโหลดหน้า */
+function renderLocateButton() {
+  const button = h('button', {
+    type: 'button',
+    class: 'btn btn--ghost btn--sm locate-btn',
+    text: 'ตำแหน่งของฉัน',
+  })
+
+  button.addEventListener('click', async () => {
+    button.disabled = true
+    try {
+      await useUserLocation()
+    } finally {
+      button.disabled = false
+    }
+  })
+
+  render(locateMountEl, [button])
 }
 
 async function main() {
   const client = getClient()
   renderModeBanner(client)
+  renderLocateButton()
 
   searchBox = createSearchBox({
     mount: searchMountEl,
@@ -191,6 +246,11 @@ async function main() {
       renderList()
     },
     onSelect: (restaurant) => {
+      // ร้านที่ยังไม่มีรีวิวแสดงเป็นการ์ดในลิสต์นี้ไม่ได้ (กฎเดิมของหน้า) จึงพาไปหน้ารีวิวเลย
+      if (restaurant.reviewCount === 0) {
+        window.location.href = restaurantHref(restaurant)
+        return
+      }
       state.selectedId = restaurant.id
       state.query = restaurant.name ?? ''
       renderList()
@@ -199,16 +259,18 @@ async function main() {
 
   setStatus(statusEl, 'กำลังโหลดร้าน...')
   try {
-    state.restaurants = await client.getRestaurants()
+    state.all = summarizeAll(await client.getRestaurants())
     setStatus(statusEl, '')
-    renderHeroStats(state.restaurants.map(summarizeRestaurant))
+    renderHeroStats(state.all)
+    // ช่องค้นหาเห็นร้านทั้งหมด รวมร้านที่ยังไม่มีรีวิว เหมือนหน้าแผนที่
+    searchBox.setRestaurants(state.all)
     renderList()
   } catch (error) {
     setStatus(statusEl, `โหลดข้อมูลไม่สำเร็จ: ${error.message}`, 'error')
     return
   }
 
-  await applyUserLocation()
+  await useUserLocation()
 }
 
 main()

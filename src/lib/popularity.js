@@ -57,6 +57,16 @@ export function summarizeRestaurant(restaurant) {
   }
 }
 
+/**
+ * ร้าน "ทั้งหมด" พร้อมสถิติ โดยไม่กรองจำนวนรีวิวทิ้ง
+ * ใช้เป็นชุดข้อมูลของช่องค้นหา: ร้านที่ยังไม่มีรีวิวก็ต้องค้นเจอ
+ * (ต่างจาก rankRestaurants ที่ตัดร้าน reviewCount < 1 ออกเพราะใช้ทำลิสต์อันดับ)
+ */
+export function summarizeAll(restaurants) {
+  if (!Array.isArray(restaurants)) return []
+  return restaurants.map(summarizeRestaurant)
+}
+
 const EARTH_RADIUS_KM = 6371
 
 /**

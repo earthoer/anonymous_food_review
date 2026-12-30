@@ -61,6 +61,28 @@ export function requestUserLocation({ geolocation, options = GEO_OPTIONS } = {})
   })
 }
 
+/**
+ * ขอพิกัดแล้วเลื่อนแผนที่ไปที่ตำแหน่งนั้น
+ *
+ * ขอใหม่ทุกครั้งที่ถูกเรียก (ไม่มีการแคชพิกัดไว้ใช้ซ้ำ) จึงใช้ได้ทั้งตอนโหลดหน้า
+ * และตอนผู้ใช้กดปุ่ม "ตำแหน่งของฉัน" เอง — การกดเองเป็นทางที่เชื่อถือได้กว่า
+ * เพราะหลายเบราว์เซอร์จะเมิน/บล็อกคำขอที่ยิงเองตอนโหลดหน้าโดยไม่มี user gesture
+ *
+ * @returns {Promise<{status: string, coords: {lat:number,lng:number}|null}>} ผลเดียวกับ requestUserLocation
+ */
+export async function flyToUserLocation({ map, request = requestUserLocation, zoom = 15 } = {}) {
+  const result = await request()
+  const coords = result?.coords
+
+  if (result?.status !== 'granted' || !coords) return result
+
+  const target = [coords.lat, coords.lng]
+  if (typeof map?.flyTo === 'function') map.flyTo(target, zoom, { duration: 0.8 })
+  else if (typeof map?.setView === 'function') map.setView(target, zoom)
+
+  return result
+}
+
 /** ข้อความอธิบายตอนที่ขอตำแหน่งไม่สำเร็จ (ใช้เป็นหมายเหตุ ไม่ใช่ error) */
 export function geoFallbackText(status) {
   switch (status) {

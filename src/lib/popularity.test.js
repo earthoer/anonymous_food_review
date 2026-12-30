@@ -9,6 +9,7 @@ import {
   popularityScore,
   rankRestaurants,
   starBar,
+  summarizeAll,
   summarizeRestaurant,
 } from './popularity.js'
 
@@ -62,6 +63,41 @@ describe('summarizeRestaurant', () => {
     expect(summary.reviewCount).toBe(3)
     expect(summary.averageRating).toBe(4.5)
     expect(summary.popularityScore).toBe(13.5)
+  })
+})
+
+describe('summarizeAll', () => {
+  it('keeps restaurants that have zero reviews, unlike rankRestaurants', () => {
+    const restaurants = [
+      { id: 'r1', name: 'ยังไม่มีรีวิว', reviews: [] },
+      { id: 'r2', name: 'มีรีวิวแล้ว', reviews: [{ rating: 5 }] },
+    ]
+
+    const all = summarizeAll(restaurants)
+    expect(all.map((r) => r.id)).toEqual(['r1', 'r2'])
+    expect(all.find((r) => r.id === 'r1').reviewCount).toBe(0)
+
+    // rankRestaurants is what the list page uses to decide which cards to show,
+    // and it drops zero-review restaurants — summarizeAll must not do the same,
+    // otherwise the search box loses restaurants that are not reviewed yet.
+    const ranked = rankRestaurants(restaurants)
+    expect(ranked.map((r) => r.id)).toEqual(['r2'])
+  })
+
+  it('returns an empty array for non-array input', () => {
+    expect(summarizeAll(null)).toEqual([])
+    expect(summarizeAll(undefined)).toEqual([])
+  })
+
+  it('preserves input order and attaches popularity stats to every restaurant', () => {
+    const restaurants = [
+      { id: 'a', name: 'A', reviews: [{ rating: 3 }] },
+      { id: 'b', name: 'B', reviews: [] },
+      { id: 'c', name: 'C', reviews: [{ rating: 5 }, { rating: 5 }] },
+    ]
+    const all = summarizeAll(restaurants)
+    expect(all.map((r) => r.id)).toEqual(['a', 'b', 'c'])
+    expect(all.map((r) => r.reviewCount)).toEqual([1, 0, 2])
   })
 })
 

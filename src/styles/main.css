@@ -571,9 +571,27 @@ img {
 /* -------------------------------------------------- search / sort controls */
 
 .list-controls {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+.searchbox-mount {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* หมุดวาดด้วย CSS ล้วน (ไม่ใช้อิโมจิ/ไอคอนฟอนต์) */
+.locate-btn::before {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid currentColor;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
 }
 
 .searchbox {
@@ -776,12 +794,10 @@ img {
 
 @media (min-width: 48rem) {
   .list-controls {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
     gap: var(--space-4);
   }
 
-  .searchbox {
+  .searchbox-mount {
     max-width: 28rem;
   }
 }
@@ -999,6 +1015,18 @@ img {
 
 .cards .empty-state {
   grid-column: 1 / -1;
+}
+
+.empty-links {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty-links a {
+  font-weight: 600;
 }
 
 /* -------------------------------------------------------------------- map */

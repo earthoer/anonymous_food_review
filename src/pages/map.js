@@ -1,14 +1,15 @@
 import '../lib/theme.js'
-import { formatNumber, h, renderModeBanner, setStatus } from '../lib/dom.js'
-import { geoFallbackText, requestUserLocation } from '../lib/geolocation.js'
+import { formatNumber, h, render, renderModeBanner, restaurantHref, setStatus } from '../lib/dom.js'
+import { flyToUserLocation, geoFallbackText } from '../lib/geolocation.js'
 import { createMap, L } from '../lib/mapView.js'
-import { formatRating, starBar, summarizeRestaurant } from '../lib/popularity.js'
+import { formatRating, starBar, summarizeAll } from '../lib/popularity.js'
 import { createSearchBox } from '../lib/search.js'
 import { getClient } from '../lib/supabaseClient.js'
 
 const statusEl = document.getElementById('status')
 const mapEl = document.getElementById('map')
 const searchMountEl = document.getElementById('search-mount')
+const locateMountEl = document.getElementById('locate-mount')
 const geoNoteEl = document.getElementById('geo-note')
 
 const COLOR_REVIEWED = '#43845a'
@@ -16,11 +17,12 @@ const COLOR_NEW = '#dba52a'
 const COLOR_USER = '#c04a35'
 
 const FOCUS_ZOOM = 17
-const USER_ZOOM = 14
+const USER_ZOOM = 15
 
 /** หมุดของแต่ละร้าน ใช้ตอนค้นหาแล้วบินไปเปิด popup */
 const markersById = new Map()
 let centeredOnUser = false
+let userMarker = null
 
 function setGeoNote(message, kind = 'info') {
   geoNoteEl.textContent = message ?? ''
@@ -41,7 +43,7 @@ function popupContent(restaurant) {
     }),
     h('a', {
       class: 'map-popup-link',
-      href: `./restaurant.html?id=${encodeURIComponent(restaurant.id)}`,
+      href: restaurantHref(restaurant),
       text: reviewed ? 'ดูรีวิวทั้งหมด' : 'รีวิวร้านนี้เป็นคนแรก',
     }),
   ])
@@ -66,14 +68,19 @@ function addMarker(map, restaurant) {
   return marker
 }
 
-function addUserMarker(map, coords) {
-  L.circleMarker([coords.lat, coords.lng], {
+/** หมุดตำแหน่งผู้ใช้มีได้ตัวเดียว กดซ้ำก็แค่ย้ายที่ ไม่สร้างซ้อน */
+function setUserMarker(map, coords) {
+  const position = [coords.lat, coords.lng]
+  if (userMarker) {
+    userMarker.setLatLng(position)
+    return
+  }
+  userMarker = L.circleMarker(position, {
     radius: 8,
     weight: 3,
     color: COLOR_USER,
     fillColor: '#fffcf7',
     fillOpacity: 1,
-    interactive: true,
   })
     .addTo(map)
     .bindPopup('ตำแหน่งของคุณ')
@@ -87,20 +94,40 @@ function focusRestaurant(map, restaurant) {
   marker.openPopup()
 }
 
-/** ขอตำแหน่งใหม่ทุกครั้งที่เข้าหน้า แล้วเลื่อนจุดกึ่งกลางไปที่ผู้ใช้ถ้าได้รับอนุญาต */
-async function applyUserLocation(map) {
+/** ขอพิกัดใหม่แล้วบินไปที่ตำแหน่งผู้ใช้ — ใช้ทั้งตอนโหลดหน้าและตอนกดปุ่ม */
+async function locateUser(map) {
   setGeoNote('กำลังขอตำแหน่งของคุณ...')
-  const { status, coords } = await requestUserLocation()
+  const { status, coords } = await flyToUserLocation({ map, zoom: USER_ZOOM })
 
   if (status !== 'granted' || !coords) {
     setGeoNote(`${geoFallbackText(status)} แผนที่จะอยู่ที่กรุงเทพฯ ตามเดิม`)
-    return
+    return false
   }
 
   centeredOnUser = true
-  map.setView([coords.lat, coords.lng], USER_ZOOM)
-  addUserMarker(map, coords)
+  setUserMarker(map, coords)
   setGeoNote('เลื่อนแผนที่มาที่ตำแหน่งของคุณแล้ว — หมุดสีอิฐคือจุดที่คุณอยู่', 'ok')
+  return true
+}
+
+/** ปุ่มที่ผู้ใช้กดเอง — เป็นทางที่เบราว์เซอร์ยอมถามสิทธิ์ให้แน่นอนกว่าการยิงตอนโหลดหน้า */
+function renderLocateButton(map) {
+  const button = h('button', {
+    type: 'button',
+    class: 'btn btn--ghost btn--sm locate-btn',
+    text: 'ตำแหน่งของฉัน',
+  })
+
+  button.addEventListener('click', async () => {
+    button.disabled = true
+    try {
+      await locateUser(map)
+    } finally {
+      button.disabled = false
+    }
+  })
+
+  render(locateMountEl, [button])
 }
 
 async function main() {
@@ -108,6 +135,7 @@ async function main() {
   renderModeBanner(client)
 
   const map = createMap(mapEl)
+  renderLocateButton(map)
 
   const searchBox = createSearchBox({
     mount: searchMountEl,
@@ -116,10 +144,10 @@ async function main() {
   })
 
   setStatus(statusEl, 'กำลังโหลดร้าน...')
-  const locating = applyUserLocation(map)
+  const locating = locateUser(map)
 
   try {
-    const restaurants = (await client.getRestaurants()).map(summarizeRestaurant)
+    const restaurants = summarizeAll(await client.getRestaurants())
     const markers = restaurants.map((restaurant) => addMarker(map, restaurant)).filter(Boolean)
     searchBox.setRestaurants(restaurants)
 

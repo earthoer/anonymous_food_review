@@ -49,6 +49,12 @@ export function queryParam(name) {
   return new URLSearchParams(window.location.search).get(name)
 }
 
+/** ลิงก์ไปหน้ารายละเอียดร้าน (relative เสมอ เพราะเว็บอยู่ใต้ subpath ของ GitHub Pages) */
+export function restaurantHref(restaurant) {
+  const id = typeof restaurant === 'object' && restaurant !== null ? restaurant.id : restaurant
+  return `./restaurant.html?id=${encodeURIComponent(id ?? '')}`
+}
+
 /** ตัวเลขแบบมีคอมมา เช่น 1,204 */
 export function formatNumber(value) {
   return Number(value ?? 0).toLocaleString('th-TH')
